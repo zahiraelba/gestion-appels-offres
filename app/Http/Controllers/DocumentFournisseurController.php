@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentFournisseurController extends Controller
 {
-    // عرض صفحة الوثائق
+    
     public function index()
 {
     $fournisseur = Fournisseur::where('user_id', Auth::id())->first();
@@ -33,7 +33,7 @@ class DocumentFournisseurController extends Controller
         ));
 }
 
-    // رفع وثيقة جديدة
+    
     public function store(Request $request)
 {
     $request->validate([
@@ -77,7 +77,7 @@ return redirect()->route('documents.index')
         ->with('success', 'Document téléversé avec succès.');
 }
 
-    // تحديث أو استبدال وثيقة
+    
     public function update(Request $request, DocumentFournisseur $document)
     {
         //
