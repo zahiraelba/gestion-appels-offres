@@ -107,14 +107,9 @@ class CommissionController extends Controller
             'lieu' => $request->lieu,
         ]);
 
-
-
-        // حذف المشاركين القدامى لتفادي التكرار
         $commission->participants()->delete();
 
-
-
-        // إعادة حفظ المشاركين الحاليين
+    
         if ($request->has('participants')) {
 
             foreach ($request->participants as $participant) {
