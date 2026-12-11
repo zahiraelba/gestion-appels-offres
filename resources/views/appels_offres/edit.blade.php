@@ -1,139 +1,86 @@
 <x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center gap-2">
+            <a href="{{ route('appels_offres.index') }}" class="hover:text-blue-700">Appels d'Offres</a>
+            <span class="text-slate-300">/</span>
+            <span class="text-slate-500 font-medium">Modifier</span>
+        </div>
+    </x-slot>
 
-<div class="min-h-screen bg-slate-950 text-white p-6">
-
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-8">
+    <div class="mb-6 flex items-center justify-between">
         <div>
-            <h1 class="text-3xl font-bold">
-                Modifier un Appel d'Offre
-            </h1>
-            <p class="text-slate-400 text-sm">
-                Modifier les informations de l'appel d'offre
-            </p>
+            <h1 class="text-2xl font-bold text-navy-900">Modifier l'Appel d'Offre</h1>
+            <p class="mt-1 text-sm text-slate-500">Mettez à jour les paramètres de l'appel d'offre <span class="font-semibold text-navy-800">{{ $appel->reference }}</span>.</p>
         </div>
 
-        <a href="{{ route('appels_offres.index') }}"
-           class="bg-slate-900 px-4 py-2 rounded-xl border border-slate-800 hover:bg-slate-800">
-            Retour
+        <a href="{{ route('appels_offres.index') }}" class="btn-secondary">
+            ← Retour à la liste
         </a>
     </div>
 
-    <!-- Formulaire -->
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-4xl">
+        <div class="card-enterprise p-6 sm:p-8">
+            @if ($errors->any())
+                <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        <div class="bg-slate-900 rounded-2xl p-8 border border-slate-800">
-
-            <form action="{{ route('appels_offres.update', $appel->id) }}"
-                  method="POST">
-
+            <form action="{{ route('appels_offres.update', $appel->id) }}" method="POST" class="space-y-6">
                 @csrf
                 @method('PUT')
 
-                <!-- Référence -->
-                <div class="mb-5">
-                    <label class="block mb-2 text-slate-300">
-                        Référence
-                    </label>
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="reference" class="label-enterprise">Référence</label>
+                        <input id="reference" type="text" name="reference" value="{{ old('reference', $appel->reference) }}" required class="input-enterprise">
+                    </div>
 
-                    <input type="text"
-                           name="reference"
-                           value="{{ $appel->reference }}"
-                           class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">
+                    <div>
+                        <label for="statut" class="label-enterprise">Statut</label>
+                        <select id="statut" name="statut" class="input-enterprise">
+                            <option value="Ouvert" {{ old('statut', $appel->statut) == 'Ouvert' ? 'selected' : '' }}>Ouvert</option>
+                            <option value="En cours" {{ old('statut', $appel->statut) == 'En cours' ? 'selected' : '' }}>En cours</option>
+                            <option value="Terminé" {{ old('statut', $appel->statut) == 'Terminé' ? 'selected' : '' }}>Terminé</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Titre -->
-                <div class="mb-5">
-                    <label class="block mb-2 text-slate-300">
-                        Titre
-                    </label>
-
-                    <input type="text"
-                           name="titre"
-                           value="{{ $appel->titre }}"
-                           class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">
+                <div>
+                    <label for="titre" class="label-enterprise">Titre</label>
+                    <input id="titre" type="text" name="titre" value="{{ old('titre', $appel->titre) }}" required class="input-enterprise">
                 </div>
 
-                <!-- Description -->
-                <div class="mb-5">
-                    <label class="block mb-2 text-slate-300">
-                        Description
-                    </label>
-
-                    <textarea name="description"
-                              rows="5"
-                              class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">{{ $appel->description }}</textarea>
+                <div>
+                    <label for="description" class="label-enterprise">Description</label>
+                    <textarea id="description" name="description" rows="5" required class="input-enterprise">{{ old('description', $appel->description) }}</textarea>
                 </div>
 
-                <!-- Budget -->
-                <div class="mb-5">
-                    <label class="block mb-2 text-slate-300">
-                        Budget estimé
-                    </label>
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="budget_estime" class="label-enterprise">Budget estimé (DH)</label>
+                        <input id="budget_estime" type="number" step="0.01" name="budget_estime" value="{{ old('budget_estime', $appel->budget_estime) }}" required class="input-enterprise">
+                    </div>
 
-                    <input type="number"
-                           name="budget_estime"
-                           value="{{ $appel->budget_estime }}"
-                           class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">
+                    <div>
+                        <label for="date_limite" class="label-enterprise">Date limite</label>
+                        <input id="date_limite" type="date" name="date_limite" value="{{ old('date_limite', $appel->date_limite) }}" required class="input-enterprise">
+                    </div>
                 </div>
 
-                <!-- Statut -->
-                <div class="mb-5">
-                    <label class="block mb-2 text-slate-300">
-                        Statut
-                    </label>
-
-                    <select name="statut"
-                            class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">
-
-                        <option value="Ouvert" {{ $appel->statut == 'Ouvert' ? 'selected' : '' }}>
-                            Ouvert
-                        </option>
-
-                        <option value="En cours" {{ $appel->statut == 'En cours' ? 'selected' : '' }}>
-                            En cours
-                        </option>
-
-                        <option value="Terminé" {{ $appel->statut == 'Terminé' ? 'selected' : '' }}>
-                            Terminé
-                        </option>
-
-                    </select>
-                </div>
-
-                <!-- Date limite -->
-                <div class="mb-8">
-                    <label class="block mb-2 text-slate-300">
-                        Date limite
-                    </label>
-
-                    <input type="date"
-                           name="date_limite"
-                           value="{{ $appel->date_limite }}"
-                           class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white">
-                </div>
-
-                <!-- Boutons -->
-                <div class="flex gap-4">
-
-                    <button type="submit"
-                            class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl">
-                        Modifier
-                    </button>
-
-                    <a href="{{ route('appels_offres.index') }}"
-                       class="bg-slate-700 hover:bg-slate-600 px-6 py-3 rounded-xl">
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                    <a href="{{ route('appels_offres.index') }}" class="btn-secondary">
                         Annuler
                     </a>
-
+                    <button type="submit" class="btn-navy">
+                        Enregistrer les modifications
+                    </button>
                 </div>
-
             </form>
-
         </div>
-
     </div>
-
-</div>
-
 </x-app-layout>

@@ -1,22 +1,30 @@
 <x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.commissions.index') }}" class="hover:text-blue-700">Commissions</a>
+            <span class="text-slate-300">/</span>
+            <span class="text-slate-500 font-medium">Programmer</span>
+        </div>
+    </x-slot>
 
-<div class="min-h-screen bg-slate-950 text-white p-8">
-
-    <div class="max-w-3xl mx-auto">
-
-        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-xl">
-
-            <h1 class="text-3xl font-bold mb-2">
-                Programmer une commission
-            </h1>
-
-            <p class="text-slate-400 mb-8">
-                Définissez la date, l'heure et le lieu de la commission.
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-navy-900">Programmer une Commission</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Appel d'offre : <span class="font-semibold text-navy-800">{{ $appelOffre->titre ?? $appelOffre->reference }}</span>
             </p>
+        </div>
 
+        <a href="{{ route('admin.commissions.index') }}" class="btn-secondary">
+            ← Retour
+        </a>
+    </div>
+
+    <div class="max-w-5xl">
+        <div class="card-enterprise p-6 sm:p-8">
             @if ($errors->any())
-                <div class="mb-6 bg-red-500/10 border border-red-500 text-red-300 rounded-lg p-4">
-                    <ul class="list-disc ml-5">
+                <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                    <ul class="list-disc pl-5 space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -24,186 +32,92 @@
                 </div>
             @endif
 
-            <form action="{{ route('commissions.store') }}" method="POST">
-
+            <form action="{{ route('commissions.store') }}" method="POST" class="space-y-6">
                 @csrf
+                <input type="hidden" name="appel_offre_id" value="{{ $appelOffre->id }}">
 
-                <input
-                    type="hidden"
-                    name="appel_offre_id"
-                    value="{{ $appelOffre->id }}">
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <div>
+                        <label for="date_commission" class="label-enterprise">Date de la commission</label>
+                        <input id="date_commission" type="date" name="date_commission" value="{{ old('date_commission') }}" required class="input-enterprise">
+                    </div>
 
-                <div class="mb-6">
+                    <div>
+                        <label for="heure" class="label-enterprise">Heure</label>
+                        <input id="heure" type="time" name="heure" value="{{ old('heure') }}" step="60" required class="input-enterprise">
+                    </div>
 
-                    <label class="block mb-2 font-medium">
-                        Date de la commission
-                    </label>
-
-                    <input
-                        type="date"
-                        name="date_commission"
-                        value="{{ old('date_commission') }}"
-                        class="w-full rounded-xl bg-slate-800 border border-slate-700 text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none">
-
+                    <div>
+                        <label for="lieu" class="label-enterprise">Lieu de la commission</label>
+                        <input id="lieu" type="text" name="lieu" value="{{ old('lieu') }}" placeholder="Ex : Salle de réunion 01" required class="input-enterprise">
+                    </div>
                 </div>
 
-                <div class="mb-6">
+                <div class="border-t border-slate-100 pt-6">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-navy-900">Participants de la commission</h2>
+                            <p class="text-xs text-slate-500">Ajoutez les membres désignés pour la séance.</p>
+                        </div>
 
-                    <label class="block mb-2 font-medium">
-                        Heure
-                    </label>
+                        <button type="button" onclick="addParticipant()" class="btn-secondary py-2 px-3.5 text-xs">
+                            + Ajouter un participant
+                        </button>
+                    </div>
 
-                    <input
-                        type="time"
-                        name="heure"
-                        value="{{ old('heure') }}"
-                        step="60"
-                        required
-                        class="w-full rounded-xl bg-slate-800 border border-slate-700 text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <div id="participants" class="space-y-3">
+                        <div class="participant grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <select name="participants[0][user_id]" class="input-enterprise">
+                                <option value="">Sélectionner un membre</option>
+                                @foreach($membres as $membre)
+                                    <option value="{{ $membre->id }}">{{ $membre->name }}</option>
+                                @endforeach
+                            </select>
 
+                            <input type="text" name="participants[0][prenom]" placeholder="Prénom" class="input-enterprise">
+                            <input type="text" name="participants[0][nom]" placeholder="Nom" class="input-enterprise">
+                            <input type="text" name="participants[0][fonction]" placeholder="Fonction" class="input-enterprise">
+                            <input type="text" name="participants[0][matricule]" placeholder="Matricule" class="input-enterprise">
+                        </div>
+                    </div>
                 </div>
 
-                <div class="mb-8">
-
-                    <label class="block mb-2 font-medium">
-                        Lieu de la commission
-                    </label>
-                    
-                    <input
-                        type="text"
-                        name="lieu"
-                        value="{{ old('lieu') }}"
-                        placeholder="Ex : Salle de réunion 01"
-                        class="w-full rounded-xl bg-slate-800 border border-slate-700 text-white px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none">
-
-                </div>
-
-<div class="mb-8">
-
-    <label class="block mb-4 font-medium">
-        Participants de la commission
-    </label>
-
-    <div id="participants">
-
-        <div class="participant grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
-            <select
-    name="participants[0][user_id]"
-    class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-    <option value="">Sélectionner un membre</option>
-
-    @foreach($membres as $membre)
-        <option value="{{ $membre->id }}">
-            {{ $membre->name }}
-        </option>
-    @endforeach
-
-</select>
-            <input
-                type="text"
-                name="participants[0][prenom]"
-                placeholder="Prénom"
-                class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-            <input
-                type="text"
-                name="participants[0][nom]"
-                placeholder="Nom"
-                class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-            <input
-                type="text"
-                name="participants[0][fonction]"
-                placeholder="Fonction"
-                class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-            <input
-                type="text"
-                name="participants[0][matricule]"
-                placeholder="Matricule"
-                class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-        </div>
-
-    </div>
-
-    <button type="button"
-        onclick="addParticipant()"
-        class="mt-3 bg-blue-600 px-4 py-2 rounded-lg">
-        + Ajouter un participant
-    </button>
-
-</div>
-
-
-
-<script>
-let index = 1;
-
-function addParticipant(){
-
-    let html = `
-    <div class="participant grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
-
-        <input
-            type="text"
-            name="participants[${index}][prenom]"
-            placeholder="Prénom"
-            class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-        <input
-            type="text"
-            name="participants[${index}][nom]"
-            placeholder="Nom"
-            class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-        <input
-            type="text"
-            name="participants[${index}][fonction]"
-            placeholder="Fonction"
-            class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-        <input
-            type="text"
-            name="participants[${index}][matricule]"
-            placeholder="Matricule"
-            class="rounded-xl bg-slate-700 border border-slate-600 text-white px-4 py-3">
-
-    </div>
-    `;
-
-    document.getElementById('participants')
-        .insertAdjacentHTML('beforeend', html);
-
-    index++;
-}
-</script>
-                <div class="flex justify-end gap-4">
-
-                    <a href="{{ route('dashboard') }}"
-                       class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 transition">
-
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                    <a href="{{ route('dashboard') }}" class="btn-secondary">
                         Annuler
-
                     </a>
-
-                    <button
-                        type="submit"
-                        class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 transition font-semibold">
-
+                    <button type="submit" class="btn-navy">
                         Enregistrer la commission
-
                     </button>
-
                 </div>
-
             </form>
-
         </div>
-
     </div>
 
-</div>
+    <script>
+        let index = 1;
 
+        function addParticipant() {
+            const membresOptions = `
+                <option value="">Sélectionner un membre</option>
+                @foreach($membres as $membre)
+                    <option value="{{ $membre->id }}">{{ addslashes($membre->name) }}</option>
+                @endforeach
+            `;
+
+            const html = `
+            <div class="participant grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <select name="participants[${index}][user_id]" class="input-enterprise">
+                    ${membresOptions}
+                </select>
+                <input type="text" name="participants[${index}][prenom]" placeholder="Prénom" class="input-enterprise">
+                <input type="text" name="participants[${index}][nom]" placeholder="Nom" class="input-enterprise">
+                <input type="text" name="participants[${index}][fonction]" placeholder="Fonction" class="input-enterprise">
+                <input type="text" name="participants[${index}][matricule]" placeholder="Matricule" class="input-enterprise">
+            </div>`;
+
+            document.getElementById('participants').insertAdjacentHTML('beforeend', html);
+            index++;
+        }
+    </script>
 </x-app-layout>

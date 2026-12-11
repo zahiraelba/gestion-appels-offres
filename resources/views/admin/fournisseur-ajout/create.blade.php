@@ -1,99 +1,80 @@
 <x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center gap-2">
+            <a href="{{ route('fournisseurs.index') }}" class="hover:text-blue-700">Fournisseurs</a>
+            <span class="text-slate-300">/</span>
+            <span class="text-slate-500 font-medium">Ajouter</span>
+        </div>
+    </x-slot>
 
-<div class="min-h-screen bg-[#020617] p-8"> 
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-navy-900">Ajouter un Fournisseur</h1>
+            <p class="mt-1 text-sm text-slate-500">Enregistrez un nouveau fournisseur dans le référentiel institutionnel.</p>
+        </div>
 
-    <div class="mb-8">
-        <h1 class="text-3xl font-bold text-sky-300">
-            Ajouter un Fournisseur
-        </h1>
-
-        <p class="text-sky-300 mt-2">
-            Dashboard / Fournisseurs / Ajouter
-        </p>
-    </div>
-    <div class="max-w-4xl bg-[#0f172a] rounded-2xl border border-sky-900 shadow-xl p-8">
-
-        <h2 class="text-2xl font-semibold text-sky-300 mb-6">
-            Informations du Fournisseur
-        </h2>
-
-        <form action="{{ route('fournisseurs.store') }}" method="POST">
-            @csrf
-
-            <div class="mb-6">
-                <label class="block text-sky-300 mb-2">
-                    Nom du fournisseur
-                </label>
-
-                <input type="text"
-                       name="nom"
-                       required
-                       placeholder="Entrer le nom"
-                       style="color:#7DD3FC;"
-                       class="w-full bg-[#1e293b] border border-sky-800 rounded-xl px-4 py-3 placeholder:text-sky-700 focus:ring-2 focus:ring-sky-400 focus:border-sky-400">
-            </div>
-
-            <div class="mb-6">
-                <label class="block text-sky-300 mb-2">
-                    Email
-                </label>
-
-                <input type="email"
-                       name="email"
-                       placeholder="email@example.com"
-                       style="color:#7DD3FC;"
-                       class="w-full bg-[#1e293b] border border-sky-800 rounded-xl px-4 py-3 placeholder:text-sky-700 focus:ring-2 focus:ring-sky-400 focus:border-sky-400">
-            </div>
-
-            <div class="mb-6">
-                <label class="block text-sky-300 mb-2">
-                    Téléphone
-                </label>
-
-                <input type="text"
-                       name="telephone"
-                       placeholder="+212..."
-                       style="color:#7DD3FC;"
-                       class="w-full bg-[#1e293b] border border-sky-800 rounded-xl px-4 py-3 placeholder:text-sky-700 focus:ring-2 focus:ring-sky-400 focus:border-sky-400">
-            </div>
-
-            <div class="mb-6">
-                <label class="block text-sky-300 mb-2">
-                    Adresse
-                </label>
-
-                <textarea
-                    name="adresse"
-                    rows="4"
-                    placeholder="Adresse complète"
-                    style="color:#7DD3FC;"
-                    class="w-full bg-[#1e293b] border border-sky-800 rounded-xl px-4 py-3 placeholder:text-sky-700 focus:ring-2 focus:ring-sky-400 focus:border-sky-400"></textarea>
-            </div>
-
-            <div class="bg-sky-900/30 border border-sky-500/30 rounded-xl p-4 mb-6">
-                <p class="text-sky-300">
-                    Vérifiez les informations avant d'ajouter le fournisseur.
-                </p>
-            </div>
-
-            <div class="flex gap-4">
-
-                <button type="submit"
-                        class="bg-sky-600 hover:bg-sky-500 text-white px-6 py-3 rounded-xl font-semibold transition">
-                    Ajouter
-                </button>
-
-                <a href="{{ route('fournisseurs.index') }}"
-                   class="bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 px-6 py-3 rounded-xl transition">
-                    Annuler
-                </a>
-
-            </div>
-
-        </form>
-
+        <a href="{{ route('fournisseurs.index') }}" class="btn-secondary">
+            ← Retour
+        </a>
     </div>
 
-</div>
+    <div class="max-w-4xl">
+        <div class="card-enterprise p-6 sm:p-8">
+            @if ($errors->any())
+                <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
+            <form action="{{ route('fournisseurs.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                @csrf
+
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-navy-900">Informations générales</h2>
+                    <p class="text-xs text-slate-500">Coordonnées principales du fournisseur</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="nom" class="label-enterprise">Nom du fournisseur *</label>
+                        <input id="nom" type="text" name="nom" value="{{ old('nom') }}" required placeholder="Raison sociale ou nom" class="input-enterprise">
+                    </div>
+
+                    <div>
+                        <label for="email" class="label-enterprise">Email</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="contact@entreprise.ma" class="input-enterprise">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="telephone" class="label-enterprise">Téléphone</label>
+                        <input id="telephone" type="text" name="telephone" value="{{ old('telephone') }}" placeholder="+212 6..." class="input-enterprise">
+                    </div>
+
+                    <div>
+                        <label for="adresse" class="label-enterprise">Adresse</label>
+                        <input id="adresse" type="text" name="adresse" value="{{ old('adresse') }}" placeholder="Adresse complète" class="input-enterprise">
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-navy-100 bg-navy-50/70 p-4 text-xs text-navy-800">
+                    Vérifiez l'exactitude des coordonnées avant de valider l'enregistrement du fournisseur.
+                </div>
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                    <a href="{{ route('fournisseurs.index') }}" class="btn-secondary">
+                        Annuler
+                    </a>
+                    <button type="submit" class="btn-navy">
+                        Ajouter le fournisseur
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>
